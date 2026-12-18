@@ -70,9 +70,12 @@ The session keeps you logged in, so the follow-up "now last month's" doesn't nee
 
 | Tool | What it does |
 | --- | --- |
-| `run_task` | Runs a task in a browser and returns the task object. Takes `task`, `browser` (`local` = Standard, `cloud` = Stealth), `max_steps`, `new_session`, `session_id` and `output_schema`. If the task runs longer than 50 seconds, it returns the task `id` to poll. |
+| `run_task` | Runs a task in a browser and returns the task object. Takes `task`, `browser` (`local` = Standard, `cloud` = Stealth), `max_steps`, `keep_session` (keeps the browser open for follow-ups; otherwise every call starts fresh), `session_id` (continue a kept session) and `output_schema`. If the task runs longer than 50 seconds, it returns the task `id` to poll. |
 | `get_task` | Returns a task's status and result by `id` (read-only). |
-| `stop_task` | Stops a running task. |
+| `stop_task` | Stops a queued or running task. |
+| `list_tasks` | Lists your recent tasks, newest first, with their ids and status. Filter with `status`, cap with `limit`. Use it to find a task id you lost (read-only). |
+| `list_sessions` | Lists your sessions and the `session_id` of each (read-only). |
+| `close_session` | Ends a session: its browser closes and its logins and files are deleted. |
 
 ## Pricing
 
