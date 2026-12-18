@@ -4,7 +4,7 @@
 
 <img src="https://arbitapi.com/apple-touch-icon.png" width="64" align="right" alt="Arbit">
 
-Give your AI assistant a real browser. Arbit Agent is a hosted browser agent with a 1.9s median step. ChatGPT, Claude, Cursor, VS Code or your own agent sends it a task in plain words. Arbit runs the task in a real browser and returns the result as text, JSON or a downloadable file.
+Give your AI assistant a real browser. Arbit Agent is a hosted browser agent with a 1.9s median step. ChatGPT, Claude, Cursor, VS Code or your own agent sends it a task in plain words. Through the [REST API](https://agent.arbitapi.com/developers) you can also attach up to 5 files (images, documents and more) for the agent to read or upload. Arbit runs the task in a real browser and returns the result as text, JSON or a downloadable file.
 
 Use it for jobs your assistant's own browsing can't do: public sites that block bots, multi-step work behind forms and logins, and results you need as a file.
 
