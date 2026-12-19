@@ -13,6 +13,8 @@ Use it for jobs your assistant's own browsing can't do: public sites that block 
 - **Browsers:** Standard (datacenter), or Stealth (residential IPs, CAPTCHA solving) for public sites that block bots. Stealth and CAPTCHA solving are only for public pages.
 - **Registry:** listed on the Official MCP Registry as `com.arbitapi/agent`
 
+# Read more detailed documentation on our developer page at [ArbitAPI.com](https://agent.arbitapi.com/developers)
+
 ## Connect
 
 | App | How |
