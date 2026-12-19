@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.arbitapi/agent",
+  "description": "Hosted browser agent: runs web tasks in a real browser, 1.9s median step. 100 free credits.",
+  "title": "Arbit Agent",
+  "repository": {
+    "url": "https://github.com/lockebrown2/arbit-mcp",
+    "source": "github"
+  },
+  "version": "0.2.1",
+  "websiteUrl": "https://agent.arbitapi.com/developers",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agent.arbitapi.com/mcp",
+      "headers": [
+        {
+          "description": "Optional: Bearer <your Arbit API key>. Apps that support sign-in (OAuth) do not need it.",
+          "isSecret": true,
+          "name": "Authorization"
+        }
+      ]
+    }
+  ]
+}
