@@ -1,6 +1,6 @@
 # Arbit Agent MCP server
 
-[![Arbit Agent MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/com.arbitapi/agent/badges/score.svg)](https://glama.ai/mcp/connectors/com.arbitapi/agent)
+[![Arbit Agent MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/com.arbitapi/agent/badges/score.svg)](https://glama.ai/mcp/connectors/com.arbitapi/agent) [![M8ven Score](https://m8ven.ai/badge/mcp/lockebrown2-arbit-mcp-2xuw47?v=ff50bf79c5015afeee80438121b3885f)](https://m8ven.ai/mcp/lockebrown2-arbit-mcp-2xuw47?s=readme)
 
 <img src="https://arbitapi.com/apple-touch-icon.png" width="64" align="right" alt="Arbit">
 
