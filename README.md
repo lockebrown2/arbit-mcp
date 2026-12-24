@@ -91,3 +91,7 @@ Credits are shared with Arbit Agent, Arbit Chat and the REST API: 1 credit per S
 - Privacy: https://arbitapi.com/privacy/ · Terms: https://arbitapi.com/terms/
 
 This repository holds the public listing for the hosted server. The server itself is closed source.
+
+## License
+
+The contents of this repository are licensed under the [Apache License 2.0](LICENSE).
