@@ -84,7 +84,9 @@ The session keeps you logged in, so the follow-up "now last month's" doesn't nee
 A task that completes successfully is saved as a recipe for your key, and the result includes its `recipe_id`. When you send the exact same task again (same text and browser), the saved steps replay first, then the agent reads the answer fresh from the page.
 
 - `execution_mode` in the result is `deterministic_replay` (the recipe drove the browser), `partial_replay` (the agent took over partway) or `agentic`.
-- `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the agent never takes over: the call is refused when no recipe matches, and the task ends with an error (refunded) if a step no longer fits the page.
+- If a step no longer fits the page, the agent takes over and finishes the task. The answer says which step broke and why, the agent's steps replace the recipe (same `recipe_id`), and `recipe_update` has the details.
+- `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the call is refused when no recipe matches, and after a full replay the agent only writes the answer.
+- Without `max_steps`, a task with a recipe gets the recipe's steps plus the usual 10.
 - Resources: `recipes://list` lists your recipes, and `recipes://<recipe_id>` shows each step (typed text is never shown).
 - Session follow-ups and tasks with files are not saved. Steps cost the same credits.
 
