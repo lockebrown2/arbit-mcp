@@ -10,7 +10,7 @@ Use it for jobs your assistant's own browsing can't do: public sites that block 
 
 - **Server URL:** `https://agent.arbitapi.com/mcp` (Streamable HTTP)
 - **Sign-in:** OAuth. Approve with your Arbit key, or get **100 free credits** when you connect. Clients without OAuth can send `Authorization: Bearer <your Arbit key>`.
-- **Browsers:** Standard (datacenter), or Stealth (residential IPs, CAPTCHA solving) for public sites that block bots. Stealth and CAPTCHA solving are only for public pages.
+- **Browser modes:** `auto` (default) starts in `standard` and switches to `stealth` only if a site shows a bot wall or CAPTCHA. `standard` is a datacenter IP at 1 credit per step. `stealth` adds residential IPs and CAPTCHA solving from step 1 at 4 credits per step, for public pages only. Both run on Arbit's servers, not on your computer. In the REST API the same modes are called `local` and `cloud`; there, `local` means Standard on our servers, not your own machine.
 - **Registry:** listed on the Official MCP Registry as `com.arbitapi/agent`
 
 # Read more detailed documentation on our developer page at [ArbitAPI.com](https://agent.arbitapi.com/developers)
@@ -39,10 +39,10 @@ Use it for jobs your assistant's own browsing can't do: public sites that block 
 
 ```
 @Arbit check Amazon, Best Buy and Walmart for the Sony WH-1000XM6. Give me a table of
-price, stock and delivery date with links. Use the Stealth browser.
+price, stock and delivery date with links.
 ```
 
-In our run this took 20 Stealth steps (76 credits). It came back with all three stores: price, stock, delivery date and link. Your assistant then turns the table into a recommendation.
+With the default `auto` mode, the agent starts in `standard` and moves to `stealth` only on a store that blocks it; `browser_escalated` in the result says whether it did. In our run with `stealth` from the start this took 20 steps (76 credits). It came back with all three stores: price, stock, delivery date and link. Your assistant then turns the table into a recommendation.
 
 ### Forms and sign-ups
 
@@ -66,19 +66,32 @@ Your assistant plans the work, Arbit visits each site, and you download the file
 @Arbit log into my supplier portal and download this month's invoices.
 ```
 
-The session keeps you logged in, so the follow-up "now last month's" doesn't need a second sign-in.
+Your assistant calls `run_task` with `keep_session: true` and a `session_name` such as "Supplier portal". The result has a `session_id`, `browser_live`, `live_expires_at` and `live_url`.
+
+- **Live browser, 60 seconds:** the browser (open tabs, cookies, logins) stays warm for 60 seconds after each task. A follow-up such as "now last month's" sent with the `session_id` in that window is still logged in.
+- **After 60 seconds idle:** the live browser closes. A follow-up with the same `session_id` starts in a fresh, blank browser that still has the session's conversation context, screenshots and files.
+- **How long a session is kept:** 24 hours after its last task, or 30 days on a Commercial plan. `close_session` is optional; it ends one early.
+- **Watch or take control:** `live_url` is https://agent.arbitapi.com. Logged in there with the same API key, you see all your sessions and tasks, watch the browser live, and can take control while a task runs, for example to sign in or enter a 2FA code.
 
 ## Tools
 
 | Tool | What it does |
 | --- | --- |
-| `run_task` | Runs a task in a browser and returns the task object. Takes `task`, `browser` (`local` = Standard, `cloud` = Stealth), `max_steps`, `keep_session` (keeps the browser open for follow-ups; otherwise every call starts fresh), `session_id` (continue a kept session), `output_schema`, `recipe_id` and `deterministic_only` (see [Recipes](#recipes)). If the task runs longer than 50 seconds, it returns the task `id` to poll. |
-| `get_task` | Returns a task's status and result by `id`, with `execution_mode` and `recipe_id` (read-only). |
-| `stop_task` | Stops a queued or running task. |
+| `run_task` | Runs a new browser task (agentic execution) or replays a saved recipe as it is (`deterministic_replay`, with `recipe_id` or automatically for a task completed before). To modify, re-record, optimize or delete a recipe, use `edit_recipe` instead. Takes `task`, `browser` (`auto` default, `standard`, `stealth`), `max_steps` (caps total browser steps and so the credits: `standard` 1 per step, `stealth` 4, `auto` 1 until a bot wall or CAPTCHA makes it switch, then 4), `keep_session`, `session_name`, `session_id`, `output_schema`, `recipe_id`, `deterministic_only` and `wait_seconds`. Returns `status`, `result`, `output`, `credits_used`, `browser`, `browser_escalated`, `execution_mode`, `recipe_id`, `session_id`, `session_name`, `browser_live`, `live_expires_at` and `live_url`. If the task runs longer than `wait_seconds` (50 by default), it returns the task `id` to poll with `get_task`. |
+| `get_task` | Returns a task's status and result by `id`, with the same fields as `run_task` (read-only). |
+| `stop_task` | Stops a queued or running task. Steps already taken are charged. |
 | `list_tasks` | Lists your recent tasks, newest first, with their ids and status. Filter with `status`, cap with `limit`. Use it to find a task id you lost (read-only). |
-| `list_sessions` | Lists your sessions and the `session_id` of each (read-only). |
-| `close_session` | Ends a session: its browser closes and its logins and files are deleted. |
-| `edit_recipe` | Changes, speeds up or deletes a recipe. Takes `recipe_id`, `action` (`change`, `optimize` or `delete`), `instruction` (for `change`) and `max_steps`. See [Recipes](#recipes). |
+| `list_sessions` | Lists your sessions with `id`, `session_name`, `open`, `busy`, `browser`, `browser_live`, `live_expires_at`, `live_url` and `expires_at` (read-only). |
+| `close_session` | Optional: ends a session before it expires. Its live browser closes at once, and its logins, conversation context, screenshots and files are deleted. Finished task results stay readable with `get_task`. |
+| `edit_recipe` | Modifies, optimizes or deletes a saved recipe (see `recipes://list` and `recipes://{recipe_id}`). To run a recipe as it is, use `run_task` with `recipe_id`. Takes `recipe_id`, `action` (`change`, `optimize` or `delete`), `instruction` (for `change`), `max_steps` and `wait_seconds`. `change` and `optimize` are live agentic runs, billed per step at the recipe's mode and capped by `max_steps`, and return a task id to poll with `get_task`. `delete` removes the recipe immediately. |
+
+### Resources
+
+| URI | What it returns |
+| --- | --- |
+| `recipes://list` | Your saved recipes: `id`, `task`, `browser`, `step_count` and `uri` of each. |
+| `recipes://{recipe_id}` | One recipe: `id`, `task`, `browser`, `step_count`, `replay_credits`, ordered `steps` (typed text is never shown), `created_at` and `last_used`. A full replay bills `step_count` steps plus 1 for the answer. |
+| `sessions://{session_id}` | One session: `id`, `session_name`, `open`, `busy`, `browser`, `browser_live`, `live_expires_at`, `live_url` and `expires_at`. |
 
 ## Recipes
 
@@ -88,13 +101,13 @@ A task that completes successfully is saved as a recipe for your key, and the re
 - If a step no longer fits the page, the agent finishes the task and saves its steps as the recipe. The answer says which step broke and why, and `recipe_update` has the details.
 - `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the call is refused when no recipe matches, and after a full replay the agent only writes the answer.
 - Without `max_steps`, a task with a recipe gets its replay steps plus the usual 10.
-- Resources: `recipes://list` lists your recipes, and `recipes://<recipe_id>` shows each step (typed text is never shown).
-- `edit_recipe` with `action: "change"` and an `instruction` has the agent do the task again that way, and its steps become the recipe. `action: "optimize"` has it try other approaches, and the recipe is replaced only if it finds one with fewer steps. Both run a task (nothing replays) and return it like `run_task`; `recipe_update` says what happened. `action: "delete"` removes the recipe.
+- Resources: `recipes://list` lists your recipes, and `recipes://{recipe_id}` shows each step (typed text is never shown).
+- `edit_recipe` with `action: "change"` and an `instruction` has the agent do the task again that way, and its steps become the recipe. `action: "optimize"` has it try other approaches, and the recipe is replaced only if it finds one with fewer steps. Both run a live agentic task (nothing replays) and return it like `run_task`; `recipe_update` says what happened. `action: "delete"` removes the recipe.
 - Tasks that buy, send, post or sign in never replay. Session follow-ups and tasks with files are not saved. Steps cost the usual credits.
 
 ## Pricing
 
-Credits are shared with Arbit Agent, Arbit Chat and the REST API: 1 credit per Standard step, 4 per Stealth step. Failed tasks are free. New users get 100 free credits, no card needed. Paid packs start at $10 for 1,000 credits. See [arbitapi.com/pricing](https://arbitapi.com/pricing/).
+Credits are shared with Arbit Agent, Arbit Chat and the REST API: 1 credit per `standard` step, 4 per `stealth` step; `auto` pays 1 per step until it switches to `stealth`. Failed tasks are free. New users get 100 free credits, no card needed. Paid packs start at $10 for 1,000 credits. See [arbitapi.com/pricing](https://arbitapi.com/pricing/).
 
 ## Links
 
