@@ -72,12 +72,21 @@ The session keeps you logged in, so the follow-up "now last month's" doesn't nee
 
 | Tool | What it does |
 | --- | --- |
-| `run_task` | Runs a task in a browser and returns the task object. Takes `task`, `browser` (`local` = Standard, `cloud` = Stealth), `max_steps`, `keep_session` (keeps the browser open for follow-ups; otherwise every call starts fresh), `session_id` (continue a kept session) and `output_schema`. If the task runs longer than 50 seconds, it returns the task `id` to poll. |
-| `get_task` | Returns a task's status and result by `id` (read-only). |
+| `run_task` | Runs a task in a browser and returns the task object. Takes `task`, `browser` (`local` = Standard, `cloud` = Stealth), `max_steps`, `keep_session` (keeps the browser open for follow-ups; otherwise every call starts fresh), `session_id` (continue a kept session), `output_schema`, `recipe_id` and `deterministic_only` (see [Recipes](#recipes)). If the task runs longer than 50 seconds, it returns the task `id` to poll. |
+| `get_task` | Returns a task's status and result by `id`, with `execution_mode` and `recipe_id` (read-only). |
 | `stop_task` | Stops a queued or running task. |
 | `list_tasks` | Lists your recent tasks, newest first, with their ids and status. Filter with `status`, cap with `limit`. Use it to find a task id you lost (read-only). |
 | `list_sessions` | Lists your sessions and the `session_id` of each (read-only). |
 | `close_session` | Ends a session: its browser closes and its logins and files are deleted. |
+
+## Recipes
+
+A task that completes successfully is saved as a recipe for your key, and the result includes its `recipe_id`. When you send the exact same task again (same text and browser), the saved steps replay first, then the agent reads the answer fresh from the page.
+
+- `execution_mode` in the result is `deterministic_replay` (the recipe drove the browser), `partial_replay` (the agent took over partway) or `agentic`.
+- `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the agent never takes over: the call is refused when no recipe matches, and the task ends with an error (refunded) if a step no longer fits the page.
+- Resources: `recipes://list` lists your recipes, and `recipes://<recipe_id>` shows each step (typed text is never shown).
+- Session follow-ups and tasks with files are not saved. Steps cost the same credits.
 
 ## Pricing
 
