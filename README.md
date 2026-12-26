@@ -81,14 +81,14 @@ The session keeps you logged in, so the follow-up "now last month's" doesn't nee
 
 ## Recipes
 
-A task that completes successfully is saved as a recipe for your key, and the result includes its `recipe_id`. When you send the exact same task again (same text and browser), the saved steps replay first, then the agent reads the answer fresh from the page.
+A task that completes successfully is saved as a recipe for your key, and the result includes its `recipe_id`. When you send the exact same task again (same text and browser), the recipe replays first. A task that only reads (scraping, data pulls) returns the fresh answer with no model request. A task that clicks replays its clicks, then the agent reads the answer from the page.
 
-- `execution_mode` in the result is `deterministic_replay` (the recipe drove the browser), `partial_replay` (the agent took over partway) or `agentic`.
-- If a step no longer fits the page, the agent takes over and finishes the task. The answer says which step broke and why, the agent's steps replace the recipe (same `recipe_id`), and `recipe_update` has the details.
+- `execution_mode` in the result is `deterministic_replay`, `partial_replay` (the agent took over partway) or `agentic`.
+- If a step no longer fits the page, the agent finishes the task and saves its steps as the recipe. The answer says which step broke and why, and `recipe_update` has the details.
 - `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the call is refused when no recipe matches, and after a full replay the agent only writes the answer.
-- Without `max_steps`, a task with a recipe gets the recipe's steps plus the usual 10.
+- Without `max_steps`, a task with a recipe gets its replay steps plus the usual 10.
 - Resources: `recipes://list` lists your recipes, and `recipes://<recipe_id>` shows each step (typed text is never shown).
-- Session follow-ups and tasks with files are not saved. Steps cost the same credits.
+- Tasks that buy, send, post or sign in never replay. Session follow-ups and tasks with files are not saved. Steps cost the usual credits.
 
 ## Pricing
 
