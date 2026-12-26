@@ -81,7 +81,7 @@ The session keeps you logged in, so the follow-up "now last month's" doesn't nee
 
 ## Recipes
 
-A task that completes successfully is saved as a recipe for your key, and the result includes its `recipe_id`. When you send the exact same task again (same text and browser), the recipe replays first. A task that only reads (scraping, data pulls) returns the fresh answer with no model request. A task that clicks replays its clicks, then the agent reads the answer from the page.
+A task that completes successfully is saved as a recipe for your key, and the result includes its `recipe_id`. When you send the exact same task again (same text and browser), the recipe replays first; how is decided from what the first run did, with nothing to set. A task that only reads (scraping, data pulls) returns the fresh answer with no model request. A task that clicks replays its clicks, then the agent reads the answer from the page.
 
 - `execution_mode` in the result is `deterministic_replay`, `partial_replay` (the agent took over partway) or `agentic`.
 - If a step no longer fits the page, the agent finishes the task and saves its steps as the recipe. The answer says which step broke and why, and `recipe_update` has the details.
