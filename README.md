@@ -78,6 +78,7 @@ The session keeps you logged in, so the follow-up "now last month's" doesn't nee
 | `list_tasks` | Lists your recent tasks, newest first, with their ids and status. Filter with `status`, cap with `limit`. Use it to find a task id you lost (read-only). |
 | `list_sessions` | Lists your sessions and the `session_id` of each (read-only). |
 | `close_session` | Ends a session: its browser closes and its logins and files are deleted. |
+| `edit_recipe` | Changes, speeds up or deletes a recipe. Takes `recipe_id`, `action` (`change`, `optimize` or `delete`), `instruction` (for `change`) and `max_steps`. See [Recipes](#recipes). |
 
 ## Recipes
 
@@ -88,6 +89,7 @@ A task that completes successfully is saved as a recipe for your key, and the re
 - `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the call is refused when no recipe matches, and after a full replay the agent only writes the answer.
 - Without `max_steps`, a task with a recipe gets its replay steps plus the usual 10.
 - Resources: `recipes://list` lists your recipes, and `recipes://<recipe_id>` shows each step (typed text is never shown).
+- `edit_recipe` with `action: "change"` and an `instruction` has the agent do the task again that way, and its steps become the recipe. `action: "optimize"` has it try other approaches, and the recipe is replaced only if it finds one with fewer steps. Both run a task (nothing replays) and return it like `run_task`; `recipe_update` says what happened. `action: "delete"` removes the recipe.
 - Tasks that buy, send, post or sign in never replay. Session follow-ups and tasks with files are not saved. Steps cost the usual credits.
 
 ## Pricing
