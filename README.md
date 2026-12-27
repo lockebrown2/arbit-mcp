@@ -83,14 +83,14 @@ Your assistant calls `run_task` with `keep_session: true` and a `session_name` s
 | `list_tasks` | Lists your recent tasks, newest first, with their ids and status. Filter with `status`, cap with `limit`. Use it to find a task id you lost (read-only). |
 | `list_sessions` | Lists your sessions with `id`, `session_name`, `open`, `busy`, `browser`, `browser_live`, `live_expires_at`, `live_url` and `expires_at` (read-only). |
 | `close_session` | Optional: ends a session before it expires. Its live browser closes at once, and its logins, conversation context, screenshots and files are deleted. Finished task results stay readable with `get_task`. |
-| `edit_recipe` | Modifies, optimizes or deletes a saved recipe (see `recipes://list` and `recipes://{recipe_id}`). To run a recipe as it is, use `run_task` with `recipe_id`. Takes `recipe_id`, `action` (`change`, `optimize` or `delete`), `instruction` (for `change`), `max_steps` and `wait_seconds`. `change` and `optimize` are live agentic runs, billed per step at the recipe's mode and capped by `max_steps`, and return a task id to poll with `get_task`. `delete` removes the recipe immediately. |
+| `edit_recipe` | Modifies, optimizes or deletes a saved recipe (see `recipes://list` and `recipes://{recipe_id}`). To run a recipe as it is, use `run_task` with `recipe_id`. Takes `recipe_id`, `action` (`change`, `optimize` or `delete`), `instruction` (for `change`), `max_steps` and `wait_seconds`. `change` and `optimize` are live agentic runs capped by `max_steps` that return a task id to poll with `get_task`. `change` is billed per step at the recipe's mode, with no base fee. `optimize` is billed the same per-step rate only when it finds a faster recipe, and costs 0 credits when it fails or finds no improvement. `delete` removes the recipe immediately. |
 
 ### Resources
 
 | URI | What it returns |
 | --- | --- |
 | `recipes://list` | Your saved recipes: `id`, `task`, `browser`, `step_count` and `uri` of each. |
-| `recipes://{recipe_id}` | One recipe: `id`, `task`, `browser`, `step_count`, `replay_credits`, ordered `steps` (typed text is never shown), `created_at` and `last_used`. A full replay bills `step_count` steps plus 1 for the answer. |
+| `recipes://{recipe_id}` | One recipe: `id`, `task`, `browser`, `step_count`, `replay_credits`, ordered `steps` (typed text is never shown), `created_at` and `last_used`. `replay_credits` is what one completed replay costs: 1 base credit + 1 step per 4 replayed actions (`ceil(actions / 4)`), +1 step if `validate_answer` is on or the model writes the answer, at the mode's credits per step. |
 | `sessions://{session_id}` | One session: `id`, `session_name`, `open`, `busy`, `browser`, `browser_live`, `live_expires_at`, `live_url` and `expires_at`. |
 
 ## Recipes
@@ -102,12 +102,13 @@ A task that completes successfully is saved as a recipe for your key, and the re
 - `run_task` with `recipe_id` runs a recipe on purpose. With `deterministic_only: true`, the call is refused when no recipe matches, and after a full replay the agent only writes the answer.
 - Without `max_steps`, a task with a recipe gets its replay steps plus the usual 10.
 - Resources: `recipes://list` lists your recipes, and `recipes://{recipe_id}` shows each step (typed text is never shown).
-- `edit_recipe` with `action: "change"` and an `instruction` has the agent do the task again that way, and its steps become the recipe. `action: "optimize"` has it try other approaches, and the recipe is replaced only if it finds one with fewer steps. Both run a live agentic task (nothing replays) and return it like `run_task`; `recipe_update` says what happened. `action: "delete"` removes the recipe.
-- Tasks that buy, send, post or sign in never replay. Session follow-ups and tasks with files are not saved. Steps cost the usual credits.
+- `edit_recipe` with `action: "change"` and an `instruction` has the agent do the task again that way, and its steps become the recipe. `action: "optimize"` first trims the recipe for free, then has the agent look for a shorter way; the recipe is replaced only if it finds one with fewer actions. Optimize costs 1 credit per step (4 in stealth) only when it finds a faster recipe, and 0 credits if it fails or finds no improvement. Both run a live agentic task (nothing replays) and return it like `run_task`; `recipe_update` says what happened. `action: "delete"` removes the recipe.
+- A completed replay (`deterministic_replay` or `partial_replay`) costs 1 base credit + 1 step per 4 replayed actions (`ceil(actions / 4)`), +1 step if `validate_answer` is on or the model writes or finishes the answer. Steps are 1 credit in `standard` and 4 in `stealth`. In `standard`, a 4-action replay costs 2 credits and an 8-action replay costs 3. A failed or stopped replay has no base fee.
+- Tasks that buy, send, post or sign in never replay. Session follow-ups and tasks with files are not saved.
 
 ## Pricing
 
-Credits are shared with Arbit Agent, Arbit Chat and the REST API: 1 credit per `standard` step, 4 per `stealth` step; `auto` pays 1 per step until it switches to `stealth`. Failed tasks are free. New users get 100 free credits, no card needed. Paid packs start at $10 for 1,000 credits. See [arbitapi.com/pricing](https://arbitapi.com/pricing/).
+Credits are shared with Arbit Agent, Arbit Chat and the REST API: 1 credit per `standard` step, 4 per `stealth` step; `auto` pays 1 per step until it switches to `stealth`. Agentic tasks have no base fee, and failed tasks are free. Recipe replays cost 1 base credit per completed run + 1 step per 4 replayed actions (+1 step when the answer is checked or written by the model). `edit_recipe` with `optimize` costs per-step credits only when it finds a faster recipe. New users get 100 free credits, no card needed. Paid packs start at $10 for 1,000 credits. See [arbitapi.com/pricing](https://arbitapi.com/pricing/).
 
 ## Links
 
