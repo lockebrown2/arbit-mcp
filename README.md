@@ -114,6 +114,7 @@ Credits are shared with Arbit Agent, Arbit Chat and the REST API: 1 credit per `
 - Website: https://arbitapi.com
 - API docs (REST, webhooks, JSON output, sessions): https://agent.arbitapi.com/developers
 - Try it in the browser: https://agent.arbitapi.com
+- A2A Agent Card: https://agent.arbitapi.com/.well-known/agent-card.json
 - Privacy: https://arbitapi.com/privacy/ · Terms: https://arbitapi.com/terms/
 
 This repository holds the public listing for the hosted server. The server itself is closed source.
