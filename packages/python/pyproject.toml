@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arbit-agent"
+dynamic = ["version"]
+description = "Give a task in plain words, get the answer from a real browser. Client for the Arbit Agent API."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Arbit" }]
+keywords = ["browser agent", "browser automation", "web scraping", "ai agent", "arbit"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://agent.arbitapi.com"
+Documentation = "https://agent.arbitapi.com/developers"
+Source = "https://github.com/lockebrown2/arbit-mcp/tree/main/packages/python"
+
+[tool.setuptools]
+packages = ["arbit_agent"]
+
+[tool.setuptools.package-data]
+arbit_agent = ["py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "arbit_agent.__version__" }

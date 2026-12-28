@@ -1,0 +1,51 @@
+# A tag like v0.6.0 publishes the npm and Python packages. No passwords are stored: both sites trust this workflow
+# (npm and PyPI "trusted publisher" settings: this repository, publish.yml, environment "publish").
+# npm needs the package's first version published by hand; a version that is already up is skipped.
+name: Publish
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 packages/check_version.py "$GITHUB_REF_NAME"
+  npm:
+    needs: [test, version]
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - working-directory: packages/npm
+        run: |
+          if [ -n "$(npm view "arbit-agent@${GITHUB_REF_NAME#v}" version 2>/dev/null)" ]; then
+            echo "Already on npm"
+          else
+            npm publish
+          fi
+  pypi:
+    needs: [test, version]
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run build packages/python
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/python/dist
+          skip-existing: true

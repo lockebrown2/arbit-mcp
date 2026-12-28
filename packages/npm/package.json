@@ -1,0 +1,16 @@
+{
+  "name": "arbit-agent",
+  "version": "0.6.0",
+  "description": "Give a task in plain words, get the answer from a real browser. Client for the Arbit Agent API.",
+  "type": "module",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "types": "./index.d.ts",
+  "files": ["index.js", "index.d.ts"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["browser-agent", "browser-automation", "web-scraping", "ai-agent", "arbit"],
+  "author": "Arbit",
+  "license": "Apache-2.0",
+  "homepage": "https://agent.arbitapi.com/developers",
+  "repository": { "type": "git", "url": "git+https://github.com/lockebrown2/arbit-mcp.git", "directory": "packages/npm" }
+}
